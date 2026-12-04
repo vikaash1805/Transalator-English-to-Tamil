@@ -165,7 +165,7 @@ test("translatorApi synthesizeSpeechAudio posts truncated text and returns blob"
     assert.match(url, /\/api\/v1\/tts$/);
     const body = JSON.parse(init.body);
     assert.equal(body.lang, "ta");
-    assert.equal(body.text.length, 2000);
+    assert.equal(body.text.length, 20000);
     return new Response(new Uint8Array([1, 2, 3, 4]), {
       status: 200,
       headers: { "content-type": "audio/mpeg" },
@@ -174,7 +174,7 @@ test("translatorApi synthesizeSpeechAudio posts truncated text and returns blob"
 
   try {
     const blob = await api.synthesizeSpeechAudio({
-      text: "அ".repeat(2500),
+      text: "அ".repeat(25000),
       lang: "ta",
     });
     assert.equal(blob.size, 4);

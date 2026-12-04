@@ -24,7 +24,7 @@ import {
 } from "./services/storage";
 import { fetchHealthStatus, translateText } from "./services/translatorApi";
 
-const DEFAULT_MAX_CHARS = 5000;
+const DEFAULT_MAX_CHARS = 50000;
 
 async function copyTextToClipboard(text) {
   if (!text) return false;

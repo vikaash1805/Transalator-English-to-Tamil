@@ -39,7 +39,11 @@ class MyMemoryProvider(TranslationProvider):
             params["key"] = self._api_key
 
         try:
-            response = await client.get(self.endpoint, params=params)
+            response = await client.get(
+                self.endpoint,
+                params=params,
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
         except httpx.TimeoutException as exc:
             raise ProviderTimeoutError(
                 "MyMemory translation request timed out.",

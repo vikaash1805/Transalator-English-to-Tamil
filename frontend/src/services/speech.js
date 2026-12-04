@@ -110,7 +110,7 @@ async function playWithBackendFallback({
 
   try {
     const blob = await synthesizeSpeechAudio({
-      text: text.slice(0, 2000),
+      text: text.slice(0, 20000),
       lang,
       signal: controller.signal,
     });

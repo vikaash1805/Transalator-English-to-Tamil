@@ -40,7 +40,7 @@ export async function translateText({
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort("timeout"), 25000);
+  const timeoutId = setTimeout(() => controller.abort("timeout"), 45000);
 
   const onExternalAbort = () => controller.abort("cancelled");
   if (signal) {
@@ -138,7 +138,7 @@ export async function synthesizeSpeechAudio({ text, lang = "ta", signal }) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      text: text.slice(0, 2000),
+      text: text.slice(0, 20000),
       lang,
     }),
     signal,

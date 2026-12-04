@@ -12,10 +12,10 @@ Copy `backend/.env.example` to `backend/.env` and configure as needed:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `TRANSLATION_PROVIDER` | `google_gtx` | Active provider: `google_gtx`, `google_cloud`, `mymemory`, or `openai_compat` |
-| `TRANSLATION_FALLBACK_PROVIDERS` | `mymemory` | Comma-separated fallback providers if primary fails (blank to disable) |
-| `REQUEST_TIMEOUT_SECONDS` | `15.0` | Upstream HTTP timeout per request |
-| `MAX_INPUT_CHARS` | `5000` | Maximum allowed characters per translation request |
+| `TRANSLATION_PROVIDER` | `google_gtx` | Active provider: `google_gtx`, `google_clients5`, `google_cloud`, `mymemory`, or `openai_compat` |
+| `TRANSLATION_FALLBACK_PROVIDERS` | `google_clients5,mymemory` | Comma-separated fallback providers if primary fails (blank to disable) |
+| `REQUEST_TIMEOUT_SECONDS` | `30.0` | Upstream HTTP timeout per request |
+| `MAX_INPUT_CHARS` | `50000` | Maximum allowed characters per translation request |
 | `GOOGLE_TRANSLATE_API_KEY` | `""` | Server-side key for `google_cloud` (never exposed to frontend) |
 | `MYMEMORY_EMAIL` / `MYMEMORY_API_KEY` | `""` | Optional MyMemory credentials for higher daily quota |
 | `TRANSLATION_API_KEY` | `""` | API key for `openai_compat` (OpenAI or Gemini OpenAI-compatible endpoint) |

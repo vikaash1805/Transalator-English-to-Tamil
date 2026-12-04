@@ -34,6 +34,7 @@ class GoogleGtxProvider(TranslationProvider):
                     "dt": "t",
                 },
                 data={"q": text},
+                headers={"User-Agent": "Mozilla/5.0"},
             )
         except httpx.TimeoutException as exc:
             raise ProviderTimeoutError(

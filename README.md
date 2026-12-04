@@ -6,10 +6,10 @@ A modern, mobile-first **English to Tamil Translator** web application and Progr
 
 - **Natural Tamil Translation**: Translates English sentences and long multi-paragraph texts into natural, grammatically accurate Tamil while preserving paragraph breaks, punctuation, quotes, numbers, and emojis.
 - **Bidirectional Language Swap**: Defaults to `English → Tamil` with a one-tap swap toggle for `Tamil → English`.
-- **Pluggable Backend Translation Engine**: Server-side FastAPI translation service with swap-ready providers (`google_gtx`, `google_cloud`, `mymemory`, `openai_compat`) and automatic fallback support. All API keys stay strictly in backend environment variables.
+- **Pluggable Backend Translation Engine**: Server-side FastAPI translation service with swap-ready providers (`google_gtx`, `google_clients5`, `google_cloud`, `mymemory`, `openai_compat`), in-memory caching, and automatic fallback support. All API keys stay strictly in backend environment variables.
 - **Mobile & Desktop Actions**:
   - One-tap **Paste** into the input box
-  - **Character & Word Counter** with limit validation (`5,000` chars default)
+  - **Character & Word Counter** with limit validation (`50,000` chars default)
   - **Copy** Tamil output to clipboard (with fallback for older webviews)
   - **Text-to-Speech (TTS)** for both English and Tamil (uses device voice if installed, with automatic cloud audio playback via `/api/v1/tts` when the browser lacks a Tamil voice)
   - **Android Native Share** (`navigator.share` Web Share API) with desktop clipboard fallback
@@ -33,6 +33,7 @@ A modern, mobile-first **English to Tamil Translator** web application and Progr
 │   │       ├── chunker.py                # Paragraph/sentence-aware text chunker
 │   │       ├── factory.py                # Provider registry & fallback orchestration
 │   │       ├── google_gtx.py             # Default zero-config neural MT provider
+│   │       ├── google_clients5.py        # Secondary Google Chrome MT fallback provider
 │   │       ├── google_cloud.py           # Official Google Cloud Translation v2
 │   │       ├── mymemory.py               # MyMemory API provider
 │   │       └── openai_compat.py          # OpenAI / Gemini compatible LLM provider

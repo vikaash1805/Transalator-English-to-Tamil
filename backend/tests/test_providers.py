@@ -11,6 +11,7 @@ from app.services.translation.base import (
     TranslationError,
 )
 from app.services.translation.factory import TranslationService
+from app.services.translation.google_clients5 import GoogleClients5Provider
 from app.services.translation.google_cloud import GoogleCloudProvider
 from app.services.translation.google_gtx import GoogleGtxProvider
 from app.services.translation.mymemory import MyMemoryProvider
@@ -148,3 +149,46 @@ def test_service_raises_when_all_providers_fail():
 
     with pytest.raises(TranslationError):
         asyncio.run(run())
+
+
+def test_google_clients5_provider_parses_response():
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/translate_a/t"
+        return httpx.Response(200, json=["வணக்கம் உலகம்"])
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            provider = GoogleClients5Provider()
+            return await provider.translate("Hello world", "en", "ta", client)
+
+    res = asyncio.run(run())
+    assert res.translated_text == "வணக்கம் உலகம்"
+    assert res.provider == "google_clients5"
+
+
+def test_service_caches_repeated_translations_and_retries_429():
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, json=[[["வணக்கம்", "Hello"]], None, "en"])
+
+    settings = Settings(
+        translation_provider="google_gtx",
+        translation_fallback_providers="",
+    )
+    service = TranslationService(settings)
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            first = await service.translate("Hello", "en", "ta", client)
+            second = await service.translate("Hello", "en", "ta", client)
+            return first, second
+
+    first, second = asyncio.run(run())
+    assert first.translated_text == "வணக்கம்"
+    assert second.translated_text == "வணக்கம்"
+    assert calls == 2  # 1st attempt 429, 2nd retry succeeded, 3rd served from cache!

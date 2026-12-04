@@ -73,7 +73,7 @@ class HealthResponse(BaseModel):
 class TtsRequest(BaseModel):
     """Payload for server-side Text-to-Speech synthesis."""
 
-    text: str = Field(..., min_length=1, max_length=2000, description="Text to speak.")
+    text: str = Field(..., min_length=1, max_length=20000, description="Text to speak.")
     lang: SupportedLanguage = Field(
         default="ta", description="Language ISO code ('ta' or 'en')."
     )

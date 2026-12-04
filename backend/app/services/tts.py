@@ -5,7 +5,7 @@ import httpx
 
 from app.services.translation.chunker import chunk_text
 
-MAX_TTS_CHARS = 2000
+MAX_TTS_CHARS = 20000
 MAX_TTS_CHUNK_CHARS = 180
 TTS_ENDPOINT = "https://translate.google.com/translate_tts"
 

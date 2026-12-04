@@ -1,6 +1,6 @@
 const PREFS_KEY = "en_ta_translator_prefs_v1";
 const HISTORY_KEY = "en_ta_translator_history_v1";
-const MAX_HISTORY_ITEMS = 50;
+const MAX_HISTORY_ITEMS = 500;
 
 export function getInitialTheme() {
   try {
