@@ -69,6 +69,7 @@ class TranslationResult:
     provider: str
     detected_source_lang: str | None = None
     chunk_count: int = 1
+    cached: bool = False
 
 
 class TranslationProvider(ABC):

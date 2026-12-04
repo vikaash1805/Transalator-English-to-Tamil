@@ -32,6 +32,20 @@ class TranslateRequest(BaseModel):
         return self
 
 
+class UsageStats(BaseModel):
+    """Daily API usage counters and percentage completed."""
+
+    date: str
+    daily_requests: int
+    daily_request_limit: int
+    daily_chars: int
+    daily_char_limit: int
+    tts_requests: int
+    tts_chars: int
+    cache_hits: int
+    usage_percent: float
+
+
 class TranslateResponse(BaseModel):
     """Successful translation response payload."""
 
@@ -43,6 +57,7 @@ class TranslateResponse(BaseModel):
     character_count: int
     chunk_count: int = 1
     elapsed_ms: int
+    usage: UsageStats | None = None
 
 
 class ErrorResponse(BaseModel):
@@ -68,6 +83,7 @@ class HealthResponse(BaseModel):
     fallback_providers: list[str]
     supported_languages: list[LanguageInfo]
     max_input_chars: int
+    usage: UsageStats | None = None
 
 
 class TtsRequest(BaseModel):

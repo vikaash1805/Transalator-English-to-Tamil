@@ -13,6 +13,7 @@ from app.routes.translate import router as translate_router
 from app.services.translation.base import TranslationError
 from app.services.translation.factory import TranslationService
 from app.services.tts import TtsError
+from app.services.usage import UsageTracker
 
 
 def create_app(custom_settings: Settings | None = None) -> FastAPI:
@@ -25,6 +26,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
             application.state.http_client = client
             application.state.translation_service = TranslationService(settings)
+            application.state.usage_tracker = UsageTracker(
+                daily_request_limit=settings.daily_request_limit,
+                daily_char_limit=settings.daily_char_limit,
+            )
             yield
 
     app = FastAPI(

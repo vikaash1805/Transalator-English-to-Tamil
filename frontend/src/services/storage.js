@@ -1,6 +1,17 @@
 const PREFS_KEY = "en_ta_translator_prefs_v1";
 const HISTORY_KEY = "en_ta_translator_history_v1";
-const MAX_HISTORY_ITEMS = 500;
+const DAILY_USAGE_KEY = "en_ta_translator_daily_usage_v1";
+export const MAX_HISTORY_ITEMS = 500;
+export const DEFAULT_DAILY_REQUEST_LIMIT = 1000;
+export const DEFAULT_DAILY_CHAR_LIMIT = 500000;
+
+function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function getInitialTheme() {
   try {
@@ -105,4 +116,44 @@ export function clearHistoryStorage() {
     // Ignore
   }
   return [];
+}
+
+export function loadDailyUsage() {
+  const today = getTodayDateString();
+  const empty = { date: today, requests: 0, chars: 0, ttsRequests: 0, ttsChars: 0 };
+  try {
+    const raw = localStorage.getItem(DAILY_USAGE_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.date !== today) {
+      localStorage.setItem(DAILY_USAGE_KEY, JSON.stringify(empty));
+      return empty;
+    }
+    return {
+      date: today,
+      requests: Number.isFinite(parsed.requests) ? Math.max(0, parsed.requests) : 0,
+      chars: Number.isFinite(parsed.chars) ? Math.max(0, parsed.chars) : 0,
+      ttsRequests: Number.isFinite(parsed.ttsRequests) ? Math.max(0, parsed.ttsRequests) : 0,
+      ttsChars: Number.isFinite(parsed.ttsChars) ? Math.max(0, parsed.ttsChars) : 0,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export function recordDailyUsage({ chars = 0, ttsChars = 0 } = {}) {
+  const current = loadDailyUsage();
+  const next = {
+    date: current.date,
+    requests: current.requests + (chars > 0 ? 1 : 0),
+    chars: current.chars + Math.max(0, chars),
+    ttsRequests: current.ttsRequests + (ttsChars > 0 ? 1 : 0),
+    ttsChars: current.ttsChars + Math.max(0, ttsChars),
+  };
+  try {
+    localStorage.setItem(DAILY_USAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+  return next;
 }

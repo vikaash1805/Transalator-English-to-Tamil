@@ -1,5 +1,6 @@
 """REST API routes for translation, health status, and language metadata."""
 
+from dataclasses import asdict
 import time
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -13,9 +14,11 @@ from app.schemas import (
     TranslateRequest,
     TranslateResponse,
     TtsRequest,
+    UsageStats,
 )
 from app.services.translation.factory import TranslationService
 from app.services.tts import synthesize_speech
+from app.services.usage import UsageTracker
 
 router = APIRouter(prefix="/api/v1", tags=["translation"])
 
@@ -30,10 +33,16 @@ def get_http_client(request: Request) -> httpx.AsyncClient:
     return request.app.state.http_client
 
 
+def get_usage_tracker(request: Request) -> UsageTracker:
+    """Retrieve the shared UsageTracker from application state."""
+    return request.app.state.usage_tracker
+
+
 @router.get("/health", response_model=HealthResponse)
 async def health_check(
     settings: Settings = Depends(get_settings),
     service: TranslationService = Depends(get_translation_service),
+    usage_tracker: UsageTracker = Depends(get_usage_tracker),
 ) -> HealthResponse:
     """Return service health, active translation provider, and limits."""
     return HealthResponse(
@@ -42,6 +51,7 @@ async def health_check(
         fallback_providers=service.fallback_names,
         supported_languages=[LanguageInfo(**lang) for lang in LANGUAGE_CATALOG],
         max_input_chars=settings.max_input_chars,
+        usage=UsageStats(**asdict(usage_tracker.snapshot())),
     )
 
 
@@ -57,6 +67,7 @@ async def translate_text(
     settings: Settings = Depends(get_settings),
     service: TranslationService = Depends(get_translation_service),
     client: httpx.AsyncClient = Depends(get_http_client),
+    usage_tracker: UsageTracker = Depends(get_usage_tracker),
 ) -> TranslateResponse:
     """Translate text between English and Tamil."""
     if len(payload.text) > settings.max_input_chars:
@@ -76,6 +87,9 @@ async def translate_text(
         client=client,
     )
     elapsed_ms = max(1, int((time.perf_counter() - started) * 1000))
+    usage_snapshot = usage_tracker.record_translation(
+        len(payload.text), cache_hit=result.cached
+    )
 
     return TranslateResponse(
         translated_text=result.translated_text,
@@ -86,6 +100,7 @@ async def translate_text(
         character_count=len(payload.text),
         chunk_count=result.chunk_count,
         elapsed_ms=elapsed_ms,
+        usage=UsageStats(**asdict(usage_snapshot)),
     )
 
 
@@ -93,6 +108,7 @@ async def translate_text(
 async def text_to_speech(
     payload: TtsRequest,
     client: httpx.AsyncClient = Depends(get_http_client),
+    usage_tracker: UsageTracker = Depends(get_usage_tracker),
 ) -> Response:
     """Synthesize MP3 speech audio for Tamil or English text."""
     audio_bytes = await synthesize_speech(
@@ -100,6 +116,7 @@ async def text_to_speech(
         lang=payload.lang,
         client=client,
     )
+    usage_tracker.record_tts(len(payload.text))
     return Response(
         content=audio_bytes,
         media_type="audio/mpeg",

@@ -19,6 +19,7 @@ export default function SettingsModal({
   prefs,
   onUpdatePrefs,
   health,
+  usageSummary,
   tamilVoiceAvailable,
   canInstall,
   onInstallApp,
@@ -210,6 +211,18 @@ export default function SettingsModal({
                   : "Requires Connection"}
               </span>
             </div>
+
+            {usageSummary && (
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-slate-600 dark:text-slate-300">
+                  Daily Usage Completed
+                </span>
+                <span className="font-semibold tabular-nums text-indigo-600 dark:text-sky-300">
+                  {usageSummary.percentText} ({usageSummary.dailyRequests.toLocaleString()} /{" "}
+                  {usageSummary.dailyRequestLimit.toLocaleString()})
+                </span>
+              </div>
+            )}
           </div>
 
           {canInstall && (

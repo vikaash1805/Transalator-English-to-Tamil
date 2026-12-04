@@ -124,7 +124,13 @@ class TranslationService:
         """Translate text using cache, primary provider, and configured fallbacks."""
         cached = self._get_cached(text, source_lang, target_lang)
         if cached is not None:
-            return cached
+            return TranslationResult(
+                translated_text=cached.translated_text,
+                provider=cached.provider,
+                detected_source_lang=cached.detected_source_lang,
+                chunk_count=cached.chunk_count,
+                cached=True,
+            )
 
         providers = self._ordered_providers()
         last_error: TranslationError | None = None

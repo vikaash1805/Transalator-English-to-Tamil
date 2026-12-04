@@ -166,3 +166,39 @@ def test_tts_endpoint_upstream_failure_returns_structured_error():
         assert resp.status_code == 502
         body = resp.json()
         assert body["error_code"] == "tts_upstream_error"
+
+
+def test_usage_stats_increment_on_translate_and_tts():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/translate_tts":
+            return httpx.Response(200, content=b"MP3DATA")
+        return httpx.Response(200, json=[[["வணக்கம்", "Hello"]], None, "en"])
+
+    settings = Settings(
+        translation_provider="google_gtx",
+        translation_fallback_providers="",
+        daily_request_limit=100,
+        daily_char_limit=10000,
+    )
+    app = create_app(settings)
+    with TestClient(app) as client:
+        app.state.http_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+
+        initial_health = client.get("/api/v1/health").json()
+        assert initial_health["usage"]["daily_requests"] == 0
+        assert initial_health["usage"]["usage_percent"] == 0.0
+
+        tr = client.post(
+            "/api/v1/translate",
+            json={"text": "Hello", "source_lang": "en", "target_lang": "ta"},
+        ).json()
+        assert tr["usage"]["daily_requests"] == 1
+        assert tr["usage"]["daily_chars"] == 5
+        assert tr["usage"]["usage_percent"] == 1.0  # 1 / 100 * 100%
+
+        tts_resp = client.post("/api/v1/tts", json={"text": "வணக்கம்", "lang": "ta"})
+        assert tts_resp.status_code == 200
+
+        after_health = client.get("/api/v1/health").json()
+        assert after_health["usage"]["tts_requests"] == 1
+        assert after_health["usage"]["tts_chars"] == len("வணக்கம்")

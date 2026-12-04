@@ -182,3 +182,86 @@ test("translatorApi synthesizeSpeechAudio posts truncated text and returns blob"
     globalThis.fetch = originalFetch;
   }
 });
+
+test("storage daily usage tracks translations and TTS per day", () => {
+  localStorage.clear();
+  const initial = storage.loadDailyUsage();
+  assert.equal(initial.requests, 0);
+  assert.equal(initial.chars, 0);
+
+  const afterTranslate = storage.recordDailyUsage({ chars: 250 });
+  assert.equal(afterTranslate.requests, 1);
+  assert.equal(afterTranslate.chars, 250);
+
+  const afterTts = storage.recordDailyUsage({ ttsChars: 120 });
+  assert.equal(afterTts.requests, 1);
+  assert.equal(afterTts.ttsRequests, 1);
+  assert.equal(afterTts.ttsChars, 120);
+});
+
+test("speechRecognition supports English and Tamil voice sessions and error mapping", async () => {
+  const recognitionMod = await import("../src/services/speechRecognition.js");
+  assert.equal(recognitionMod.resolveRecognitionLocale("ta"), "ta-IN");
+  assert.match(
+    recognitionMod.mapSpeechRecognitionError("not-allowed"),
+    /permission denied/i
+  );
+
+  let latestInstance = null;
+  class MockSpeechRecognition {
+    constructor() {
+      this.lang = "";
+      this.interimResults = false;
+      this.continuous = false;
+      this.maxAlternatives = 1;
+      latestInstance = this;
+    }
+    start() {
+      this.onstart?.();
+      this.onresult?.({
+        results: [
+          {
+            isFinal: true,
+            0: { transcript: this.lang === "ta-IN" ? "வணக்கம் நண்பா" : "Hello friend" },
+          },
+        ],
+      });
+      this.onend?.();
+    }
+    stop() {
+      this.onend?.();
+    }
+    abort() {
+      this.onerror?.({ error: "aborted" });
+      this.onend?.();
+    }
+  }
+
+  const orig = globalThis.SpeechRecognition;
+  globalThis.SpeechRecognition = MockSpeechRecognition;
+
+  try {
+    let enFinal = "";
+    const enRes = recognitionMod.startListening({
+      lang: "en",
+      onFinal: (txt) => {
+        enFinal = txt;
+      },
+    });
+    assert.equal(enRes.ok, true);
+    assert.equal(enFinal, "Hello friend");
+
+    let taFinal = "";
+    const taRes = recognitionMod.startListening({
+      lang: "ta",
+      onFinal: (txt) => {
+        taFinal = txt;
+      },
+    });
+    assert.equal(taRes.ok, true);
+    assert.equal(latestInstance.lang, "ta-IN");
+    assert.equal(taFinal, "வணக்கம் நண்பா");
+  } finally {
+    globalThis.SpeechRecognition = orig;
+  }
+});
