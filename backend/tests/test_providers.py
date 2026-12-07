@@ -56,6 +56,47 @@ def test_google_gtx_raises_rate_limit_on_429():
         asyncio.run(run())
 
 
+def test_google_gtx_falls_back_to_client_at_on_429():
+    seen_clients: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        client_tag = request.url.params.get("client", "")
+        seen_clients.append(client_tag)
+        if client_tag == "gtx":
+            return httpx.Response(429)
+        return httpx.Response(200, json=[[["வணக்கம்", "Hello"]], None, "en"])
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            provider = GoogleGtxProvider()
+            return await provider.translate("Hello", "en", "ta", client)
+
+    res = asyncio.run(run())
+    assert seen_clients == ["gtx", "at"]
+    assert res.translated_text == "வணக்கம்"
+
+
+def test_mymemory_quota_finished_raises_rate_limit():
+    async def run():
+        transport = httpx.MockTransport(
+            lambda _req: httpx.Response(
+                200,
+                json={
+                    "responseStatus": 403,
+                    "quotaFinished": True,
+                    "responseDetails": "MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY.",
+                    "responseData": {"translatedText": ""},
+                },
+            )
+        )
+        async with httpx.AsyncClient(transport=transport) as client:
+            provider = MyMemoryProvider()
+            await provider.translate("Hello", "en", "ta", client)
+
+    with pytest.raises(ProviderRateLimitError):
+        asyncio.run(run())
+
+
 def test_google_cloud_requires_api_key():
     async def run():
         async with httpx.AsyncClient() as client:

@@ -61,6 +61,8 @@ export default function TranslatorBox({
       ? "0%"
       : usageRatio >= 100
       ? `${usageRatio.toFixed(0)}%`
+      : usageRatio < 1
+      ? `${usageRatio.toFixed(2)}%`
       : `${usageRatio.toFixed(1)}%`;
   const isNearLimit = charCount >= maxChars * 0.9;
   const isOverLimit = charCount > maxChars;

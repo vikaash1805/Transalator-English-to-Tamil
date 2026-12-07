@@ -23,7 +23,7 @@ class UsageSnapshot:
 class UsageTracker:
     """Thread-safe daily usage counter that resets automatically on UTC date change."""
 
-    def __init__(self, *, daily_request_limit: int = 1000, daily_char_limit: int = 500000) -> None:
+    def __init__(self, *, daily_request_limit: int = 10000, daily_char_limit: int = 5000000) -> None:
         self._lock = Lock()
         self._daily_request_limit = max(1, daily_request_limit)
         self._daily_char_limit = max(1, daily_char_limit)

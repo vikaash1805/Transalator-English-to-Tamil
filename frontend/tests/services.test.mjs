@@ -102,7 +102,38 @@ test("speech findBestVoice prioritizes ta-IN and en-IN/en-US", () => {
   assert.equal(speech.findBestVoice([{ name: "English", lang: "en-US" }], "ta"), null);
 });
 
-test("translatorApi parses structured backend errors cleanly", async () => {
+test("translatorApi falls back to direct browser translation when backend hits rate limit", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/api/v1/translate")) {
+      return new Response(
+        JSON.stringify({
+          error_code: "rate_limited",
+          detail: "MyMemory daily or rate limit reached.",
+        }),
+        { status: 429, headers: { "content-type": "application/json" } }
+      );
+    }
+    return new Response(
+      JSON.stringify([[["வணக்கம்", "Hello"]], null, "en"]),
+      { status: 200, headers: { "content-type": "application/json" } }
+    );
+  };
+
+  try {
+    const res = await api.translateText({
+      text: "Hello",
+      sourceLang: "en",
+      targetLang: "ta",
+    });
+    assert.equal(res.translated_text, "வணக்கம்");
+    assert.equal(res.provider, "browser_fallback");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("translatorApi parses structured backend errors cleanly when fallback also fails", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () =>
     new Response(

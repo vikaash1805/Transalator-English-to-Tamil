@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: english-to-tamil-translator-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: TRANSLATION_PROVIDER
+        value: google_gtx
+      - key: TRANSLATION_FALLBACK_PROVIDERS
+        value: google_clients5,mymemory
+      - key: MAX_INPUT_CHARS
+        value: "50000"
+      - key: DAILY_REQUEST_LIMIT
+        value: "10000"
+      - key: DAILY_CHAR_LIMIT
+        value: "5000000"
+      - key: REQUEST_TIMEOUT_SECONDS
+        value: "30.0"
+      - key: ALLOWED_ORIGINS
+        value: "*"

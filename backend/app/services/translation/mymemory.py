@@ -73,14 +73,18 @@ class MyMemoryProvider(TranslationProvider):
         try:
             payload = response.json()
             status = int(payload.get("responseStatus", 200))
-            if status == 429:
+            detail = str(payload.get("responseDetails") or "")
+            if status == 429 or payload.get("quotaFinished") or "LIMIT" in detail.upper() or "FREE TRANSLATIONS" in detail.upper():
                 raise ProviderRateLimitError(
                     "MyMemory translation limit exceeded.",
                     provider=self.name,
                 )
             if status != 200:
-                detail = payload.get("responseDetails") or "MyMemory translation error."
-                raise TranslationError(detail, code="upstream_error", provider=self.name)
+                raise TranslationError(
+                    detail or "MyMemory translation error.",
+                    code="upstream_error",
+                    provider=self.name,
+                )
             translated = html.unescape(payload["responseData"]["translatedText"])
         except TranslationError:
             raise

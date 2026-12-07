@@ -24,32 +24,38 @@ class GoogleGtxProvider(TranslationProvider):
         target_lang: str,
         client: httpx.AsyncClient,
     ) -> tuple[str, str | None]:
-        try:
-            response = await client.post(
-                self.endpoint,
-                params={
-                    "client": "gtx",
-                    "sl": source_lang,
-                    "tl": target_lang,
-                    "dt": "t",
-                },
-                data={"q": text},
-                headers={"User-Agent": "Mozilla/5.0"},
-            )
-        except httpx.TimeoutException as exc:
-            raise ProviderTimeoutError(
-                "Translation request timed out. Please try again.",
-                provider=self.name,
-            ) from exc
-        except httpx.HTTPError as exc:
-            raise TranslationError(
-                f"Unable to reach translation service: {exc}",
-                code="upstream_unreachable",
-                status_code=502,
-                provider=self.name,
-            ) from exc
+        response: httpx.Response | None = None
+        for client_tag in ("gtx", "at"):
+            try:
+                response = await client.post(
+                    self.endpoint,
+                    params={
+                        "client": client_tag,
+                        "sl": source_lang,
+                        "tl": target_lang,
+                        "dt": "t",
+                    },
+                    data={"q": text},
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+            except httpx.TimeoutException as exc:
+                raise ProviderTimeoutError(
+                    "Translation request timed out. Please try again.",
+                    provider=self.name,
+                ) from exc
+            except httpx.HTTPError as exc:
+                raise TranslationError(
+                    f"Unable to reach translation service: {exc}",
+                    code="upstream_unreachable",
+                    status_code=502,
+                    provider=self.name,
+                ) from exc
 
-        if response.status_code == 429:
+            if response.status_code not in (403, 429):
+                break
+
+        assert response is not None
+        if response.status_code in (403, 429):
             raise ProviderRateLimitError(
                 "Translation service is busy. Please wait a moment and try again.",
                 provider=self.name,

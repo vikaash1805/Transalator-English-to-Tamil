@@ -2,8 +2,8 @@ const PREFS_KEY = "en_ta_translator_prefs_v1";
 const HISTORY_KEY = "en_ta_translator_history_v1";
 const DAILY_USAGE_KEY = "en_ta_translator_daily_usage_v1";
 export const MAX_HISTORY_ITEMS = 500;
-export const DEFAULT_DAILY_REQUEST_LIMIT = 1000;
-export const DEFAULT_DAILY_CHAR_LIMIT = 500000;
+export const DEFAULT_DAILY_REQUEST_LIMIT = 10000;
+export const DEFAULT_DAILY_CHAR_LIMIT = 5000000;
 
 function getTodayDateString() {
   const now = new Date();

@@ -3,7 +3,7 @@ import { Activity } from "lucide-react";
 function formatPercent(pct) {
   if (!Number.isFinite(pct) || pct <= 0) return "0%";
   if (pct >= 100) return "100%";
-  return pct < 10 ? `${pct.toFixed(1)}%` : `${pct.toFixed(1)}%`;
+  return pct < 1 ? `${pct.toFixed(2)}%` : `${pct.toFixed(1)}%`;
 }
 
 function getBarColor(pct) {

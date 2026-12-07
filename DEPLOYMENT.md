@@ -16,6 +16,8 @@ Copy `backend/.env.example` to `backend/.env` and configure as needed:
 | `TRANSLATION_FALLBACK_PROVIDERS` | `google_clients5,mymemory` | Comma-separated fallback providers if primary fails (blank to disable) |
 | `REQUEST_TIMEOUT_SECONDS` | `30.0` | Upstream HTTP timeout per request |
 | `MAX_INPUT_CHARS` | `50000` | Maximum allowed characters per translation request |
+| `DAILY_REQUEST_LIMIT` | `10000` | Soft daily request reference used for usage progress percentage |
+| `DAILY_CHAR_LIMIT` | `5000000` | Soft daily character reference used for usage progress percentage |
 | `GOOGLE_TRANSLATE_API_KEY` | `""` | Server-side key for `google_cloud` (never exposed to frontend) |
 | `MYMEMORY_EMAIL` / `MYMEMORY_API_KEY` | `""` | Optional MyMemory credentials for higher daily quota |
 | `TRANSLATION_API_KEY` | `""` | API key for `openai_compat` (OpenAI or Gemini OpenAI-compatible endpoint) |

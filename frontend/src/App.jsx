@@ -98,15 +98,15 @@ export default function App() {
   const lastAttemptRef = useRef({ fromSide: "left", textOverride: undefined });
   const toastTimerRef = useRef(null);
 
-  const maxChars = health?.max_input_chars || DEFAULT_MAX_CHARS;
-  const dailyRequestLimit =
-    serverUsage?.daily_request_limit ||
-    health?.usage?.daily_request_limit ||
-    DEFAULT_DAILY_REQUEST_LIMIT;
-  const dailyCharLimit =
-    serverUsage?.daily_char_limit ||
-    health?.usage?.daily_char_limit ||
-    DEFAULT_DAILY_CHAR_LIMIT;
+  const maxChars = Math.max(DEFAULT_MAX_CHARS, health?.max_input_chars || 0);
+  const dailyRequestLimit = Math.max(
+    DEFAULT_DAILY_REQUEST_LIMIT,
+    serverUsage?.daily_request_limit || health?.usage?.daily_request_limit || 0
+  );
+  const dailyCharLimit = Math.max(
+    DEFAULT_DAILY_CHAR_LIMIT,
+    serverUsage?.daily_char_limit || health?.usage?.daily_char_limit || 0
+  );
   const effectiveDailyRequests = Math.max(
     dailyUsage.requests,
     serverUsage?.daily_requests || 0
@@ -130,6 +130,8 @@ export default function App() {
         ? "0%"
         : dailyPercentValue >= 100
         ? "100%"
+        : dailyPercentValue < 1
+        ? `${dailyPercentValue.toFixed(2)}%`
         : `${dailyPercentValue.toFixed(1)}%`,
   };
 

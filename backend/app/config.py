@@ -27,9 +27,9 @@ class Settings(BaseSettings):
     translation_provider: str = "google_gtx"
     translation_fallback_providers: str = "google_clients5,mymemory"
     request_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
-    max_input_chars: int = Field(default=50000, ge=100, le=200000)
-    daily_request_limit: int = Field(default=1000, ge=10, le=100000)
-    daily_char_limit: int = Field(default=500000, ge=1000, le=10000000)
+    max_input_chars: int = Field(default=50000, ge=100, le=500000)
+    daily_request_limit: int = Field(default=10000, ge=10, le=1000000)
+    daily_char_limit: int = Field(default=5000000, ge=1000, le=100000000)
 
     # Provider credentials (server-side only; never exposed to the client)
     google_translate_api_key: str = ""
